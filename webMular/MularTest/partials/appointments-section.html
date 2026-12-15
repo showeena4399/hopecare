@@ -1,0 +1,61 @@
+<!-- ======================================================= -->
+<!-- 5. เมนูหลัก "นัดลูกค้า" -->
+<!-- ======================================================= -->
+<section id="appointmentsSection" class="hidden space-y-5">
+  <div class="glass-card rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 class="text-xl font-extrabold text-purple-950">นัดลูกค้า</h2>
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="shiftCalendarMonth(-1)" class="px-3 py-2 rounded-xl border border-purple-200 bg-white hover:bg-purple-50 text-xs font-bold text-purple-900 cursor-pointer">&lt; เดือนก่อน</button>
+      <div id="calMonthLabel" class="px-3 py-2 rounded-xl bg-purple-900 text-white text-xs font-extrabold">เดือน</div>
+      <button type="button" onclick="shiftCalendarMonth(1)" class="px-3 py-2 rounded-xl border border-purple-200 bg-white hover:bg-purple-50 text-xs font-bold text-purple-900 cursor-pointer">เดือนถัดไป &gt;</button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+    <div class="xl:col-span-6 glass-card rounded-2xl p-5 shadow-sm space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-purple-950 text-base">ปฏิทินรายวัน</h3>
+        <button type="button" onclick="selectCalendarDate(getTodayISO())" class="text-xs font-bold text-purple-700 hover:underline cursor-pointer">วันนี้</button>
+      </div>
+
+      <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-extrabold text-purple-700 pb-1">
+        <div>อา</div>
+        <div>จ</div>
+        <div>อ</div>
+        <div>พ</div>
+        <div>พฤ</div>
+        <div>ศ</div>
+        <div>ส</div>
+      </div>
+
+      <div id="dailyCalendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+    </div>
+
+    <div class="xl:col-span-6 glass-card rounded-2xl p-5 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-100 pb-3">
+        <div>
+          <h3 class="font-extrabold text-purple-950 text-base">
+            รายชื่อลูกค้าวันที่ <span id="selectedCalDateTitle" class="text-fuchsia-700">-</span>
+          </h3>
+          <p id="selectedCalDateSummary" class="text-xs text-purple-600"></p>
+        </div>
+        <span id="selectedCalCountBadge" class="px-3 py-1 rounded-full bg-purple-900 text-white text-xs font-extrabold">0 คน</span>
+      </div>
+
+      <div id="selectedDayAppointmentsList" class="space-y-2.5 max-h-[460px] overflow-y-auto scroll-thin pr-1"></div>
+    </div>
+  </div>
+
+  <div class="glass-card rounded-2xl p-5 shadow-sm space-y-3 border-2 border-purple-200/90">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-100 pb-3">
+      <div class="flex items-center gap-2">
+        <h3 class="font-extrabold text-purple-950 text-base">เก็บวันนัด (ยังไม่นัดวัน)</h3>
+        <span id="heldCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900">0 รายการ</span>
+      </div>
+    </div>
+
+    <div id="heldAppointmentsList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+  </div>
+</section>

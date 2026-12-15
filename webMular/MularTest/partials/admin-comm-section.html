@@ -1,0 +1,112 @@
+<!-- ======================================================= -->
+<!-- 2. เมนูหลัก: ค่าคอมแอดมิน -->
+<!-- ======================================================= -->
+<section id="adminCommSection" class="hidden space-y-5">
+  <div class="glass-card rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-fuchsia-100 text-fuchsia-800">COMMISSION</span>
+      <h2 class="text-xl font-extrabold text-purple-950 mt-1">ค่าคอมแอดมิน</h2>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <input
+        id="newAdminNameInput"
+        type="text"
+        placeholder="เพิ่มชื่อแอดมินใหม่"
+        class="rounded-xl border border-purple-200 px-3 py-2 text-xs font-semibold text-purple-950 w-40 sm:w-48"
+      />
+      <button
+        type="button"
+        onclick="addAdminMember()"
+        class="px-3.5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold cursor-pointer"
+      >
+        + เพิ่มแอดมิน
+      </button>
+    </div>
+  </div>
+
+  <div class="glass-card rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-2.5">
+      <div class="flex items-center gap-2">
+        <label for="commStartDate" class="text-xs font-extrabold text-purple-900 whitespace-nowrap">ตั้งแต่วันที่</label>
+        <input
+          id="commStartDate"
+          type="date"
+          onchange="onCommDateRangeChange('start')"
+          class="rounded-xl border border-purple-300 bg-white px-3 py-1.5 text-xs font-bold text-purple-950 focus:outline-none focus:ring-2 focus:ring-purple-500"
+        />
+      </div>
+
+      <span class="text-xs font-bold text-purple-500">ถึง</span>
+
+      <div class="flex items-center gap-2">
+        <label for="commEndDate" class="text-xs font-extrabold text-purple-900 whitespace-nowrap">ถึงวันที่</label>
+        <input
+          id="commEndDate"
+          type="date"
+          onchange="onCommDateRangeChange('end')"
+          class="rounded-xl border border-purple-300 bg-white px-3 py-1.5 text-xs font-bold text-purple-950 focus:outline-none focus:ring-2 focus:ring-purple-500"
+        />
+      </div>
+
+      <button
+        type="button"
+        onclick="setCommDefaultMonthToToday()"
+        class="px-3 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-extrabold transition cursor-pointer"
+      >
+        เดือนนี้ถึงวันนี้
+      </button>
+      <button
+        type="button"
+        onclick="setCommTodayOnly()"
+        class="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 text-xs font-bold transition cursor-pointer"
+      >
+        วันนี้
+      </button>
+    </div>
+
+    <span id="commPeriodSummaryLabel" class="text-xs font-bold text-purple-700"></span>
+  </div>
+
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="glass-card rounded-2xl p-4 shadow-sm">
+      <div class="text-xs text-purple-600 font-semibold">รวมทั้งหมด</div>
+      <div id="commTotalBillsCard" class="text-2xl font-extrabold text-purple-950 mt-1">0 บิล</div>
+    </div>
+    <div class="glass-card rounded-2xl p-4 shadow-sm">
+      <div class="text-xs text-purple-600 font-semibold">บิลลูกค้าเก่า</div>
+      <div id="commOldBillsCard" class="text-2xl font-extrabold text-purple-800 mt-1">0 บิล</div>
+    </div>
+    <div class="glass-card rounded-2xl p-4 shadow-sm">
+      <div class="text-xs text-purple-600 font-semibold">บิลลูกค้าใหม่</div>
+      <div id="commNewBillsCard" class="text-2xl font-extrabold text-fuchsia-700 mt-1">0 บิล</div>
+    </div>
+    <div class="glass-card rounded-2xl p-4 shadow-sm bg-gradient-to-br from-purple-900 to-fuchsia-900 text-white border-0">
+      <div class="text-xs text-purple-200 font-semibold">ยอดจองทั้งหมด</div>
+      <div id="commTotalBahtCard" class="text-2xl font-extrabold text-white mt-1">฿0</div>
+    </div>
+  </div>
+
+  <div class="glass-card rounded-2xl p-5 shadow-sm space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h3 class="font-extrabold text-purple-950 text-base">ตารางสรุปยอดปิดบิลและค่าคอมแยกรายบุคคล</h3>
+    </div>
+    <div class="overflow-x-auto scroll-thin">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <thead>
+          <tr class="bg-purple-900 text-white">
+            <th class="py-3 px-4 rounded-tl-xl">ลำดับ</th>
+            <th class="py-3 px-4">ชื่อแอดมิน</th>
+            <th class="py-3 px-4 text-center">ปิดได้ทั้งหมด (บิล)</th>
+            <th class="py-3 px-4 text-center">ลูกค้าเก่า (บิล)</th>
+            <th class="py-3 px-4 text-center">ลูกค้าใหม่ (บิล)</th>
+            <th class="py-3 px-4 text-right">ยอดจองรวม (บาท)</th>
+            <th class="py-3 px-4 text-right rounded-tr-xl">ค่าคอมที่ได้ (บาท)</th>
+          </tr>
+        </thead>
+        <tbody id="adminCommissionTableBody" class="divide-y divide-purple-100"></tbody>
+        <tfoot id="adminCommissionTableFoot"></tfoot>
+      </table>
+    </div>
+  </div>
+</section>

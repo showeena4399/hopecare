@@ -1,0 +1,33 @@
+<!-- ======================================================= -->
+<!-- 6. ฐานข้อมูลลูกค้า & HN -->
+<!-- ======================================================= -->
+<section id="customersSection" class="hidden glass-card rounded-2xl p-5 shadow-sm space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h3 class="font-extrabold text-purple-950 text-lg">ฐานข้อมูลลูกค้า &amp; HN</h3>
+      <p class="text-xs text-purple-600">หากลูกค้ายังไม่ได้รับเลข HN ตอนจอง สามารถกรอกเลข HN ที่นี่หรือหน้าเซลล์ได้เลย</p>
+    </div>
+    <input
+      id="masterCustomerSearch"
+      type="text"
+      oninput="renderCustomersTable()"
+      placeholder="ค้นหา ชื่อลูกค้า / เบอร์โทร / เลข HN"
+      class="rounded-xl border border-purple-200 px-3.5 py-2 text-xs sm:text-sm w-full sm:w-72"
+    />
+  </div>
+
+  <div class="overflow-x-auto scroll-thin">
+    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+      <thead>
+        <tr class="bg-purple-50 text-purple-900 border-b border-purple-100">
+          <th class="py-2.5 px-3">เลข HN</th>
+          <th class="py-2.5 px-3">เบอร์โทร</th>
+          <th class="py-2.5 px-3">ชื่อลูกค้า</th>
+          <th class="py-2.5 px-3">ประเภท</th>
+          <th class="py-2.5 px-3">ออก/แก้เลข HN</th>
+        </tr>
+      </thead>
+      <tbody id="customersTableBody" class="divide-y divide-purple-50"></tbody>
+    </table>
+  </div>
+</section>

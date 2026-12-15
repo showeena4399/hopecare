@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MULAR CLINIC — เข้าสู่ระบบ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body class="min-h-screen antialiased selection:bg-purple-200 selection:text-purple-950">
+
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-[90] max-w-sm rounded-xl bg-purple-950 text-white px-4 py-3 shadow-xl border border-purple-700 text-xs sm:text-sm flex items-center justify-between gap-3">
+    <span id="toastMessage">บันทึกข้อมูลเรียบร้อยแล้ว</span>
+    <button type="button" onclick="hideToast()" class="text-purple-200 hover:text-white font-bold cursor-pointer">&times;</button>
+  </div>
+
+  <div id="loginScreen" class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+    <div class="hidden lg:flex lg:col-span-7 xl:col-span-8 relative overflow-hidden bg-gradient-to-br from-purple-950 via-purple-900 to-fuchsia-950 text-white p-12 flex-col items-center justify-center">
+      <div class="w-48 h-48 rounded-3xl bg-white/5 border border-white/15 backdrop-blur-sm flex flex-col items-center justify-center shadow-2xl">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-300/25 to-fuchsia-300/20 border border-white/25 flex items-center justify-center text-3xl font-extrabold tracking-wider text-purple-100">
+          M
+        </div>
+        <div class="mt-3 text-lg font-extrabold tracking-[0.22em] text-white">MULAR</div>
+        <div class="text-[10px] tracking-[0.35em] text-purple-200/80 uppercase">CLINIC</div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5 xl:col-span-4 bg-white flex flex-col justify-between p-6 sm:p-10 shadow-2xl">
+      <div>
+        <div class="flex items-center justify-between mb-6">
+          <div class="text-xl font-extrabold text-purple-900 tracking-wide">MULAR CLINIC</div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-purple-100 text-purple-800">เข้าสู่ระบบ</span>
+        </div>
+
+        <h1 class="text-2xl font-extrabold text-purple-950">เข้าสู่ระบบ</h1>
+
+        <form id="loginForm" onsubmit="handleDirectLogin(event)" class="mt-5 space-y-4">
+          <div>
+            <label for="loginAccessCode" class="block text-xs font-bold text-purple-900 mb-1">รหัสเข้าใช้งาน หรือ ชื่อบัญชีรายบุคคล</label>
+            <input
+              id="loginAccessCode"
+              type="text"
+              autocomplete="off"
+              required
+              placeholder="เช่น mularadmin หรือ ชื่อบัญชีเซลล์/ผู้จัดการ/CEO"
+              class="w-full rounded-xl border border-purple-200 bg-purple-50/40 px-3.5 py-2.5 text-sm font-semibold text-purple-950 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+            />
+            <p id="loginErrorText" class="hidden text-xs text-rose-600 font-semibold mt-1.5">
+              รหัสหรือบัญชีไม่ถูกต้อง
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            onclick="handleDirectLogin(event)"
+            class="w-full rounded-xl bg-gradient-to-r from-purple-700 via-purple-600 to-fuchsia-600 hover:from-purple-800 hover:to-fuchsia-700 text-white font-bold py-2.5 text-sm shadow-md shadow-purple-200 transition cursor-pointer"
+          >
+            เข้าสู่ระบบ
+          </button>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-purple-100 space-y-3">
+          <div>
+            <div class="text-xs font-bold text-purple-800 mb-2">แอดมิน (รหัสกลาง):</div>
+            <button
+              type="button"
+              onclick="directLoginWithCode('mularadmin')"
+              class="w-full flex items-center justify-between px-3 py-2 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-950 text-xs font-bold transition cursor-pointer"
+            >
+              <span>Admin (รหัสกลางทีมแอดมิน)</span>
+              <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-purple-700 text-white">mularadmin</span>
+            </button>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold text-purple-800 mb-2">บัญชีรายบุคคล (เซลล์ / ผู้จัดการ / CEO):</div>
+            <div id="individualAccountsQuickList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-6 mt-6 border-t border-purple-100 flex items-center justify-between text-[11px] text-purple-500">
+        <span>MULAR CLINIC</span>
+        <span id="loginSyncStatusBadge">พร้อมใช้งาน</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DIRECT_ACCOUNTS = [
+      { code: 'mularadmin', name: 'แอดมิน (รหัสกลาง)', role: 'Admin' },
+      { code: 'mularsale1010', name: 'เซลล์ 1', role: 'Sale' },
+      { code: 'mularsale1122', name: 'เซลล์ 2', role: 'Sale' },
+      { code: 'mularbd4321', name: 'ผู้จัดการ', role: 'Manager' },
+      { code: 'mularceo9999', name: 'CEO', role: 'CEO' }
+    ];
+
+    function directLoginWithCode(rawCode) {
+      const clean = String(rawCode || '').trim().toLowerCase();
+      const errEl = document.getElementById('loginErrorText');
+      const matched = DIRECT_ACCOUNTS.find(a =>
+        a.code.toLowerCase() === clean || a.name.toLowerCase() === clean
+      );
+
+      if (!matched) {
+        if (errEl) errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (errEl) errEl.classList.add('hidden');
+      try {
+        sessionStorage.setItem('mular_clinic_active_code', matched.code);
+      } catch (e) {}
+
+      window.location.href = `./app.html#code=${encodeURIComponent(matched.code)}`;
+    }
+
+    function handleDirectLogin(e) {
+      if (e) e.preventDefault();
+      const inputEl = document.getElementById('loginAccessCode');
+      directLoginWithCode(inputEl ? inputEl.value : '');
+    }
+
+    (function renderQuickButtons() {
+      const box = document.getElementById('individualAccountsQuickList');
+      if (!box) return;
+      const list = DIRECT_ACCOUNTS.filter(a => a.role !== 'Admin');
+      box.innerHTML = list.map(acc => `
+        <button
+          type="button"
+          onclick="directLoginWithCode('${acc.code}')"
+          class="flex items-center justify-between px-3 py-2 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-950 text-xs font-bold transition cursor-pointer"
+        >
+          <span class="truncate">${acc.name}</span>
+          <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-700 text-white ml-1 shrink-0">${acc.role}</span>
+        </button>
+      `).join('');
+    })();
+  </script>
+
+  <script src="./js/config-supabase.js"></script>
+  <script src="./js/store.js"></script>
+  <script src="./js/auth.js"></script>
+</body>
+</html>

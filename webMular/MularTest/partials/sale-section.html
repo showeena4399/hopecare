@@ -1,0 +1,202 @@
+<!-- ======================================================= -->
+<!-- 3. มุมมองเซลล์หน้าคลินิก -->
+<!-- ======================================================= -->
+<section id="saleSection" class="hidden space-y-5">
+  <div class="glass-card rounded-2xl p-5 shadow-sm">
+    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-fuchsia-100 text-fuchsia-800">SALE</span>
+    <h2 class="text-xl font-extrabold text-purple-950 mt-1">รับชำระหน้าคลินิก • ใส่เลข HN หน้าคลินิก • ค่ามือหมอ/BT รายวัน • ขอเงินคืน</h2>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div class="glass-card rounded-2xl p-4 shadow-sm">
+      <div class="text-xs text-purple-600 font-semibold">ยอดชำระหน้าคลินิกวันนี้</div>
+      <div id="saleDailyPaidSum" class="text-2xl font-extrabold text-purple-950 mt-1">฿0</div>
+    </div>
+    <div class="glass-card rounded-2xl p-4 shadow-sm">
+      <div class="text-xs text-purple-600 font-semibold">ค่ามือหมอวันนี้</div>
+      <div id="saleDailyDoctorFee" class="text-2xl font-extrabold text-fuchsia-700 mt-1">฿0</div>
+    </div>
+    <div class="glass-card rounded-2xl p-4 shadow-sm">
+      <div class="text-xs text-purple-600 font-semibold">ค่ามือ BT วันนี้</div>
+      <div id="saleDailyBtFee" class="text-2xl font-extrabold text-violet-800 mt-1">฿0</div>
+    </div>
+    <div class="glass-card rounded-2xl p-4 shadow-sm">
+      <div class="text-xs text-purple-600 font-semibold">ยอดขอเงินคืนวันนี้</div>
+      <div id="saleDailyRefundSum" class="text-2xl font-extrabold text-rose-700 mt-1">฿0</div>
+    </div>
+  </div>
+
+  <!-- ค้นหาและดึงข้อมูลลูกค้า -->
+  <div class="glass-card rounded-2xl p-5 shadow-sm space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h3 class="font-extrabold text-purple-950 text-base">ค้นหาลูกค้าเพื่อออก/ใส่เลข HN และรับชำระ</h3>
+      <span id="saleSearchResultCount" class="text-xs font-semibold text-purple-600">0 ราย</span>
+    </div>
+    <input
+      id="saleCustomerSearchInput"
+      type="text"
+      oninput="renderSaleSearchResults()"
+      placeholder="ค้นหา ชื่อลูกค้า / เบอร์โทร / เลข HN"
+      class="w-full rounded-xl border border-purple-300 bg-purple-50/40 px-4 py-2.5 text-sm font-semibold text-purple-950 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+    />
+    <div id="saleSearchResultsBox" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 pt-1"></div>
+  </div>
+
+  <!-- ฟอร์มบันทึกรายรับหน้าคลินิก & ค่ามือหมอ/BT -->
+  <form id="salePaymentForm" class="glass-card rounded-2xl p-5 shadow-sm space-y-4">
+    <h3 class="font-extrabold text-purple-950 text-base border-b border-purple-100 pb-2">
+      บันทึกรายรับหน้าคลินิก &amp; ใส่เลข HN &amp; ค่ามือหมอ / BT
+    </h3>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div>
+        <label for="saleCustomerName" class="block text-xs font-bold text-purple-900 mb-1">ชื่อลูกค้า *</label>
+        <input id="saleCustomerName" type="text" required placeholder="ชื่อจริง / ชื่อเล่น" class="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label for="salePhone" class="block text-xs font-bold text-purple-900 mb-1">เบอร์โทร *</label>
+        <input id="salePhone" type="tel" inputmode="numeric" maxlength="10" required oninput="enforcePhoneDigits(this)" placeholder="0812345678" class="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm font-bold" />
+      </div>
+      <div>
+        <label for="saleHnInput" class="block text-xs font-bold text-purple-900 mb-1">เลข HN (เซลล์ใส่หน้าคลินิก)</label>
+        <input id="saleHnInput" type="text" list="oldCustomerSuggestionsList" oninput="autoFillOldCustomer('sale')" placeholder="เช่น HN1001" class="w-full rounded-xl border border-purple-300 px-3 py-2 text-sm font-bold text-purple-950" />
+      </div>
+      <div>
+        <label for="saleDate" class="block text-xs font-bold text-purple-900 mb-1">วันที่ *</label>
+        <input id="saleDate" type="date" required class="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div>
+        <label for="saleCourseName" class="block text-xs font-bold text-purple-900 mb-1">รายการที่ซื้อ *</label>
+        <input id="saleCourseName" type="text" required placeholder="รายการที่ซื้อ" class="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label for="saleCoursePrice" class="block text-xs font-bold text-purple-900 mb-1">ราคาเต็ม (บาท) *</label>
+        <input id="saleCoursePrice" type="number" min="0" required oninput="calcSaleRemainingBalance()" placeholder="0" class="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm font-semibold" />
+      </div>
+      <div>
+        <label for="saleBookedDeposit" class="block text-xs font-bold text-purple-900 mb-1">ยอดจองแล้ว (บาท)</label>
+        <input id="saleBookedDeposit" type="number" min="0" value="0" oninput="calcSaleRemainingBalance()" placeholder="0" class="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm font-semibold text-purple-800" />
+      </div>
+      <div>
+        <label for="salePaidAtClinic" class="block text-xs font-bold text-purple-900 mb-1">ชำระหน้าคลินิกวันนี้ (บาท) *</label>
+        <input id="salePaidAtClinic" type="number" min="0" required oninput="calcSaleRemainingBalance()" placeholder="0" class="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm font-bold text-purple-950" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div>
+        <label for="salePaymentChannel" class="block text-xs font-bold text-purple-900 mb-1">ช่องทางชำระ *</label>
+        <select id="salePaymentChannel" required class="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm font-semibold bg-white">
+          <option value="เงินสด">เงินสด</option>
+          <option value="เงินโอน">เงินโอน</option>
+          <option value="บัตรเครดิต">บัตรเครดิต</option>
+        </select>
+      </div>
+      <div>
+        <label for="saleDoctorName" class="block text-xs font-bold text-purple-900 mb-1">หมอ / ค่ามือหมอ (บาท)</label>
+        <div class="flex gap-1.5">
+          <input id="saleDoctorName" type="text" placeholder="ชื่อหมอ" class="w-1/2 rounded-xl border border-purple-200 px-2.5 py-2 text-xs sm:text-sm" />
+          <input id="saleDoctorFee" type="number" min="0" value="0" placeholder="ค่ามือหมอ" class="w-1/2 rounded-xl border border-purple-200 px-2.5 py-2 text-xs sm:text-sm font-bold text-fuchsia-800" />
+        </div>
+      </div>
+      <div>
+        <label for="saleBtName" class="block text-xs font-bold text-purple-900 mb-1">BT / ค่ามือ BT (บาท)</label>
+        <div class="flex gap-1.5">
+          <input id="saleBtName" type="text" placeholder="ชื่อ BT" class="w-1/2 rounded-xl border border-purple-200 px-2.5 py-2 text-xs sm:text-sm" />
+          <input id="saleBtFee" type="number" min="0" value="0" placeholder="ค่ามือ BT" class="w-1/2 rounded-xl border border-purple-200 px-2.5 py-2 text-xs sm:text-sm font-bold text-violet-800" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-purple-900 mb-1">ยอดค้าง/ส่วนต่าง</label>
+        <div id="saleBalancePreview" class="rounded-xl bg-purple-50 border border-purple-200 px-3 py-2 text-xs font-bold text-purple-900">
+          คงเหลือค้างชำระ: ฿0
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-end pt-2">
+      <button
+        type="submit"
+        class="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-bold shadow cursor-pointer"
+      >
+        + บันทึกรายรับและอัปเดต HN
+      </button>
+    </div>
+  </form>
+
+  <!-- ตารางค่ามือหมอ & BT รายวัน -->
+  <div class="glass-card rounded-2xl p-5 shadow-sm space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h3 class="font-extrabold text-purple-950 text-base">สรุปค่ามือหมอ &amp; ค่ามือ BT รายวัน</h3>
+        <p id="dailyFeeCapSubtitle" class="text-xs text-purple-600">-</p>
+      </div>
+      <div id="dailyFeeCapBadges" class="flex flex-wrap gap-2 text-xs font-bold"></div>
+    </div>
+    <div class="overflow-x-auto scroll-thin">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <thead>
+          <tr class="bg-purple-50 text-purple-900 border-b border-purple-100">
+            <th class="py-2.5 px-3">เลข HN</th>
+            <th class="py-2.5 px-3">ชื่อลูกค้า</th>
+            <th class="py-2.5 px-3">รายการ / ช่องทาง</th>
+            <th class="py-2.5 px-3">ชำระที่คลินิก</th>
+            <th class="py-2.5 px-3">ค่ามือหมอ</th>
+            <th class="py-2.5 px-3">ค่ามือ BT</th>
+            <th class="py-2.5 px-3">ลบ</th>
+          </tr>
+        </thead>
+        <tbody id="saleDailyFeeTableBody" class="divide-y divide-purple-50"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ฟอร์มบันทึก "การขอเงินคืน" -->
+  <div class="glass-card rounded-2xl p-5 shadow-sm space-y-4">
+    <h3 class="font-extrabold text-purple-950 text-base border-b border-purple-100 pb-2">
+      ขอเงินคืน
+    </h3>
+    <form id="refundForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div>
+        <label for="refHn" class="block text-xs font-bold text-purple-900 mb-1">เลข HN</label>
+        <input id="refHn" type="text" list="oldCustomerSuggestionsList" placeholder="HN1001" class="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label for="refCustomer" class="block text-xs font-bold text-purple-900 mb-1">ชื่อลูกค้า *</label>
+        <input id="refCustomer" type="text" required placeholder="ชื่อลูกค้า" class="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label for="refAmount" class="block text-xs font-bold text-purple-900 mb-1">ยอดเงินคืน (บาท) *</label>
+        <input id="refAmount" type="number" min="1" required placeholder="0" class="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm font-bold text-rose-700" />
+      </div>
+      <div>
+        <label for="refReason" class="block text-xs font-bold text-purple-900 mb-1">สาเหตุ *</label>
+        <input id="refReason" type="text" required placeholder="สาเหตุ" class="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm" />
+      </div>
+      <div class="flex items-end">
+        <button type="submit" class="w-full py-2 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold cursor-pointer">
+          + บันทึกขอเงินคืน
+        </button>
+      </div>
+    </form>
+
+    <div class="overflow-x-auto scroll-thin pt-2">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <thead>
+          <tr class="bg-rose-50/80 text-rose-900 border-b border-rose-100">
+            <th class="py-2 px-3">วันที่</th>
+            <th class="py-2 px-3">เลข HN</th>
+            <th class="py-2 px-3">ชื่อลูกค้า</th>
+            <th class="py-2 px-3">ยอดคืน</th>
+            <th class="py-2 px-3">สาเหตุ</th>
+            <th class="py-2 px-3">ลบ</th>
+          </tr>
+        </thead>
+        <tbody id="refundTableBody" class="divide-y divide-rose-50"></tbody>
+      </table>
+    </div>
+  </div>
+</section>

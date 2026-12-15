@@ -1,0 +1,47 @@
+<!-- ======================================================= -->
+<!-- 7. จัดการบัญชีรายบุคคล (เซลล์ / ผู้จัดการ / CEO) -->
+<!-- ======================================================= -->
+<section id="accountsSection" class="hidden glass-card rounded-2xl p-5 shadow-sm space-y-4">
+  <div class="border-b border-purple-100 pb-3">
+    <h3 class="font-extrabold text-purple-950 text-lg">บัญชีรายบุคคล (เซลล์ / ผู้จัดการ / CEO)</h3>
+    <p class="text-xs text-purple-600">แอดมินใช้รหัสกลางชุดเดิม ส่วนตำแหน่งเซลล์และผู้จัดการ/CEO สามารถเพิ่มบัญชีแยกเป็นรายคนได้ที่นี่</p>
+  </div>
+
+  <form id="addStaffAccountForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+    <div>
+      <label for="newStaffName" class="block text-xs font-bold text-purple-900 mb-1">ชื่อผู้ใช้งาน *</label>
+      <input id="newStaffName" type="text" required placeholder="เช่น เซลล์มายด์ หรือ ผจก.แนน" class="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm" />
+    </div>
+    <div>
+      <label for="newStaffRole" class="block text-xs font-bold text-purple-900 mb-1">ตำแหน่ง *</label>
+      <select id="newStaffRole" class="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm font-bold bg-white">
+        <option value="Sale">เซลล์ (Sale)</option>
+        <option value="Manager">ผู้จัดการ (Manager)</option>
+        <option value="CEO">CEO</option>
+      </select>
+    </div>
+    <div>
+      <label for="newStaffCode" class="block text-xs font-bold text-purple-900 mb-1">รหัสเข้าใช้งาน *</label>
+      <input id="newStaffCode" type="text" required placeholder="เช่น sale_mind" class="w-full rounded-xl border border-purple-200 px-3 py-2 text-sm font-mono" />
+    </div>
+    <div class="flex items-end">
+      <button type="submit" class="w-full py-2 px-4 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-extrabold cursor-pointer">
+        + เพิ่มบัญชีรายบุคคล
+      </button>
+    </div>
+  </form>
+
+  <div class="overflow-x-auto scroll-thin">
+    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+      <thead>
+        <tr class="bg-purple-50 text-purple-900 border-b border-purple-100">
+          <th class="py-2.5 px-3">ชื่อบัญชี</th>
+          <th class="py-2.5 px-3">ตำแหน่ง</th>
+          <th class="py-2.5 px-3">รหัสเข้าใช้งาน</th>
+          <th class="py-2.5 px-3">จัดการ</th>
+        </tr>
+      </thead>
+      <tbody id="staffAccountsTableBody" class="divide-y divide-purple-50"></tbody>
+    </table>
+  </div>
+</section>

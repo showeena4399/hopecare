@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MULAR CLINIC — ระบบคลินิกใช้งานจริง</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body class="min-h-screen antialiased selection:bg-purple-200 selection:text-purple-950">
+
+  <!-- แจ้งเตือนมุมล่างขวา -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-[90] max-w-sm rounded-xl bg-purple-950 text-white px-4 py-3 shadow-xl border border-purple-700 text-xs sm:text-sm flex items-center justify-between gap-3">
+    <span id="toastMessage">บันทึกข้อมูลเรียบร้อยแล้ว</span>
+    <button type="button" onclick="hideToast()" class="text-purple-200 hover:text-white font-bold cursor-pointer">&times;</button>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- หน้าหลักระบบใช้งานจริง -->
+  <!-- ========================================================= -->
+  <div id="appScreen" class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 bg-gradient-to-r from-purple-950 via-purple-900 to-fuchsia-950 text-white shadow-md">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-purple-500/30 border border-purple-300/30 flex items-center justify-center font-extrabold text-base">
+            M
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-base sm:text-lg tracking-wide">MULAR CLINIC</span>
+              <span id="roleBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-fuchsia-500 text-white">
+                ADMIN
+              </span>
+              <span id="realtimePill" class="text-[10px] px-2 py-0.5 rounded-full bg-white/15 text-purple-100">
+                Supabase Sync
+              </span>
+            </div>
+            <div id="activeUserInfo" class="text-xs text-purple-200">แอดมิน</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="syncFromCloud(true)"
+            class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-purple-100 text-xs font-semibold transition cursor-pointer"
+          >
+            รีเฟรชข้อมูล
+          </button>
+          <button
+            type="button"
+            onclick="openRealtimeModal()"
+            class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-purple-100 text-xs font-semibold transition cursor-pointer"
+          >
+            ตั้งค่าเรียลไทม์
+          </button>
+          <button
+            type="button"
+            onclick="logoutSystem()"
+            class="px-3 py-2 rounded-xl bg-purple-800 hover:bg-purple-700 text-white text-xs font-bold transition cursor-pointer"
+          >
+            ออกจากระบบ
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="flex-1 max-w-[1440px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 p-4 sm:p-6">
+      <!-- เมนูด้านซ้าย -->
+      <aside class="lg:col-span-3 xl:col-span-2 space-y-4">
+        <div class="glass-card rounded-2xl p-3.5 shadow-sm space-y-1">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-purple-500 px-2.5 pb-1">
+            เมนูหลัก
+          </div>
+          <button
+            id="navMainTab"
+            type="button"
+            onclick="switchMainTab('roleTab')"
+            class="w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-purple-700 text-white flex items-center justify-between transition cursor-pointer"
+          >
+            <span id="navRoleLabel">การจอง</span>
+            <span id="navBadgeCount" class="text-[11px] px-2 py-0.5 rounded-full bg-white/20">0</span>
+          </button>
+
+          <button
+            id="navAdminCommTab"
+            type="button"
+            onclick="switchMainTab('adminCommTab')"
+            class="w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-purple-900 hover:bg-purple-50 flex items-center justify-between transition cursor-pointer"
+          >
+            <span>ค่าคอมแอดมิน</span>
+            <span id="navAdminCommBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-fuchsia-100 text-fuchsia-800 font-bold">0 บิล</span>
+          </button>
+
+          <button
+            id="navAppointmentsTab"
+            type="button"
+            onclick="switchMainTab('appointmentsTab')"
+            class="w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-purple-900 hover:bg-purple-50 flex items-center justify-between transition cursor-pointer"
+          >
+            <span>นัดลูกค้า</span>
+            <span id="navApptCountBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 font-bold">0</span>
+          </button>
+
+          <button
+            id="navCustomersTab"
+            type="button"
+            onclick="switchMainTab('customersTab')"
+            class="w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-purple-900 hover:bg-purple-50 flex items-center justify-between transition cursor-pointer"
+          >
+            <span>ฐานข้อมูลลูกค้า &amp; HN</span>
+          </button>
+
+          <button
+            id="navAccountsTab"
+            type="button"
+            onclick="switchMainTab('accountsTab')"
+            class="w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-purple-900 hover:bg-purple-50 flex items-center justify-between transition cursor-pointer"
+          >
+            <span>บัญชีเซลล์ / ผู้จัดการ / CEO</span>
+          </button>
+        </div>
+
+        <!-- การ์ดตำแหน่งที่เข้าใช้ -->
+        <div class="rounded-2xl bg-gradient-to-br from-purple-900 to-purple-800 text-white p-4 shadow-sm space-y-1">
+          <div class="text-[11px] uppercase tracking-wider text-purple-200 font-bold">ผู้ใช้งานปัจจุบัน</div>
+          <div id="roleCardTitle" class="text-sm font-extrabold">แอดมิน</div>
+          <div id="roleCardSub" class="text-xs text-purple-200/90"></div>
+        </div>
+      </aside>
+
+      <!-- พื้นที่เนื้อหาหลัก (โหลดจาก partials/*.html) -->
+      <main id="partialsContainer" class="lg:col-span-9 xl:col-span-10 space-y-5"></main>
+    </div>
+  </div>
+
+  <!-- โมดัล 0: เลือกแอดมินผู้ลงใบจอง -->
+  <div id="selectAdminModal" class="hidden fixed inset-0 z-[60] bg-purple-950/65 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-purple-200 p-5 space-y-3.5">
+      <div class="flex items-center justify-between border-b border-purple-100 pb-2.5">
+        <h3 class="text-base font-extrabold text-purple-950">ลงใบจองโดยแอดมิน</h3>
+        <button type="button" onclick="closeSelectAdminModal()" class="text-purple-400 hover:text-purple-800 text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div id="pendingBookingSummaryBox" class="rounded-xl bg-purple-50 border border-purple-200 p-3 text-xs space-y-1"></div>
+
+      <div class="space-y-1.5">
+        <label for="selectAdminModalSelect" class="block text-xs font-extrabold text-purple-900">เลือกแอดมิน *</label>
+        <select
+          id="selectAdminModalSelect"
+          onchange="onSelectFinalAdminChange()"
+          class="w-full rounded-xl border-2 border-purple-300 px-3 py-2.5 text-sm font-bold text-purple-950 bg-white focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer"
+        ></select>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-purple-100">
+        <button type="button" onclick="closeSelectAdminModal()" class="px-4 py-2 rounded-xl border border-purple-200 text-purple-800 text-xs font-bold cursor-pointer">
+          กลับไปแก้ไข
+        </button>
+        <button
+          id="confirmFinalBookingBtn"
+          type="button"
+          disabled
+          onclick="finalizeBookingWithAdmin()"
+          class="px-5 py-2 rounded-xl bg-gradient-to-r from-purple-700 to-fuchsia-600 hover:from-purple-800 hover:to-fuchsia-700 text-white text-xs font-extrabold shadow disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
+        >
+          ยืนยันบันทึกใบจอง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- โมดัล 1: แก้ไขรายการใบจอง -->
+  <div id="editBookingModal" class="hidden fixed inset-0 z-50 bg-purple-950/60 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-purple-200 p-5 sm:p-6 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-purple-100 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-purple-950">แก้ไขข้อมูลใบจอง</h3>
+        </div>
+        <button type="button" onclick="closeEditBookingModal()" class="text-purple-400 hover:text-purple-800 text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <form id="editBookingForm" class="space-y-3.5 text-xs sm:text-sm">
+        <input type="hidden" id="editBookingId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="editCustomerName" class="block text-xs font-bold text-purple-900 mb-1">ชื่อลูกค้า *</label>
+            <input id="editCustomerName" type="text" required class="w-full rounded-xl border border-purple-200 px-3 py-2" />
+          </div>
+          <div>
+            <label for="editPhone" class="block text-xs font-bold text-purple-900 mb-1">เบอร์โทร *</label>
+            <input id="editPhone" type="tel" inputmode="numeric" maxlength="10" required oninput="enforcePhoneDigits(this)" class="w-full rounded-xl border border-purple-200 px-3 py-2 font-bold" />
+          </div>
+          <div>
+            <label for="editHn" class="block text-xs font-bold text-purple-900 mb-1">เลข HN</label>
+            <input id="editHn" type="text" placeholder="ใส่เลข HN ได้" class="w-full rounded-xl border border-purple-200 px-3 py-2 font-bold text-purple-950" />
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-purple-50/70 border border-purple-200 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold text-purple-950">รายการที่จอง *</label>
+            <button
+              type="button"
+              onclick="addCourseRow('editCoursesContainer')"
+              class="px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-extrabold cursor-pointer"
+            >
+              + เพิ่มรายการ
+            </button>
+          </div>
+          <div id="editCoursesContainer" class="space-y-2"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="editDate" class="block text-xs font-bold text-purple-900 mb-1">วันที่นัด</label>
+            <input id="editDate" type="date" class="w-full rounded-xl border border-purple-200 px-3 py-2" />
+          </div>
+          <div>
+            <label for="editTimeSlot" class="block text-xs font-bold text-purple-900 mb-1">เวลา</label>
+            <select id="editTimeSlot" class="w-full rounded-xl border border-purple-300 px-3 py-2 font-bold bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-purple-900 mb-1">นัดแพทย์</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <label class="flex items-center justify-center gap-1.5 rounded-xl border border-purple-300 bg-white px-2.5 py-2 text-xs font-extrabold cursor-pointer has-[:checked]:bg-purple-900 has-[:checked]:text-white">
+                <input type="radio" name="editDoctorOption" value="พบ" class="accent-fuchsia-400" />
+                <span>พบ</span>
+              </label>
+              <label class="flex items-center justify-center gap-1.5 rounded-xl border border-purple-300 bg-white px-2.5 py-2 text-xs font-extrabold cursor-pointer has-[:checked]:bg-purple-900 has-[:checked]:text-white">
+                <input type="radio" name="editDoctorOption" value="ไม่พบ" class="accent-fuchsia-400" />
+                <span>ไม่พบ</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div id="editPaymentFieldsWrapper" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="editAmount" class="block text-xs font-bold text-purple-900 mb-1">ยอดจอง (บาท)</label>
+            <input id="editAmount" type="number" min="0" required class="w-full rounded-xl border border-purple-200 px-3 py-2 font-bold" />
+          </div>
+          <div>
+            <label for="editBillsCount" class="block text-xs font-bold text-purple-900 mb-1">จำนวนบิล</label>
+            <input id="editBillsCount" type="number" min="0" step="1" required class="w-full rounded-xl border border-purple-200 px-3 py-2 font-bold text-fuchsia-800" />
+          </div>
+        </div>
+
+        <div id="editSlipsFieldWrapper" class="rounded-xl bg-purple-50/70 border border-dashed border-purple-300 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold text-purple-950">รูปสลิปที่แนบ</label>
+            <label class="px-2.5 py-1 rounded-lg bg-white hover:bg-purple-100 border border-purple-300 text-purple-900 text-[11px] font-bold cursor-pointer">
+              + เพิ่มรูปสลิป
+              <input id="editSlipInput" type="file" accept="image/*" multiple onchange="handleSlipUpload(event, 'edit')" class="hidden" />
+            </label>
+          </div>
+          <div id="editSlipsPreview" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div>
+          <label for="editNote" class="block text-xs font-bold text-purple-900 mb-1">หมายเหตุ</label>
+          <input id="editNote" type="text" class="w-full rounded-xl border border-purple-200 px-3 py-2" />
+        </div>
+
+        <div class="rounded-2xl bg-fuchsia-50/90 border-2 border-fuchsia-300 p-3.5 space-y-1.5">
+          <label for="editEditorNameInput" class="block text-xs sm:text-sm font-extrabold text-purple-950">
+            ยืนยันการแก้ไข: กรอกชื่อผู้แก้ไขข้อมูล *
+          </label>
+          <input
+            id="editEditorNameInput"
+            type="text"
+            oninput="syncEditConfirmButtonState()"
+            placeholder="กรอกชื่อผู้แก้ไขข้อมูล"
+            class="w-full rounded-xl border border-fuchsia-300 bg-white px-3.5 py-2 text-sm font-bold text-purple-950 focus:outline-none focus:ring-2 focus:ring-fuchsia-500"
+          />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditBookingModal()" class="px-4 py-2 rounded-xl border border-purple-200 text-purple-800 text-xs font-bold cursor-pointer">
+            ยกเลิก
+          </button>
+          <button
+            id="confirmEditBookingBtn"
+            type="submit"
+            disabled
+            class="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          >
+            ยืนยันการแก้
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- โมดัล 2: เลื่อนนัด / เก็บวันนัด -->
+  <div id="rescheduleModal" class="hidden fixed inset-0 z-50 bg-purple-950/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-purple-200 p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-purple-100 pb-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-purple-950">เลื่อนนัด / เก็บวันนัด</h3>
+        <button type="button" onclick="closeRescheduleModal()" class="text-purple-400 hover:text-purple-800 text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div id="rescheduleCustomerSummary" class="rounded-xl bg-purple-50 border border-purple-200 p-3 text-xs space-y-1"></div>
+
+      <form id="rescheduleDateForm" class="space-y-3 text-xs sm:text-sm">
+        <input type="hidden" id="rescheduleBookingId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="rescheduleNewDate" class="block text-xs font-bold text-purple-900 mb-1">วันนัดใหม่ *</label>
+            <input id="rescheduleNewDate" type="date" required class="w-full rounded-xl border border-purple-200 px-3 py-2 font-semibold" />
+          </div>
+          <div>
+            <label for="rescheduleNewTimeSlot" class="block text-xs font-bold text-purple-900 mb-1">เวลา *</label>
+            <select id="rescheduleNewTimeSlot" required class="w-full rounded-xl border border-purple-300 px-3 py-2 font-bold bg-white"></select>
+          </div>
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 border-t border-purple-100">
+          <button
+            type="button"
+            onclick="holdAppointmentWithoutDate()"
+            class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold transition cursor-pointer"
+          >
+            เก็บวันนัด (ยังไม่นัดวัน)
+          </button>
+
+          <div class="flex gap-2 justify-end">
+            <button type="button" onclick="closeRescheduleModal()" class="px-3.5 py-2 rounded-xl border border-purple-200 text-purple-800 text-xs font-bold cursor-pointer">
+              ปิด
+            </button>
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold transition cursor-pointer">
+              บันทึกวันและเวลาใหม่
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- โมดัล 3: ดูรูปสลิปขนาดใหญ่ -->
+  <div id="slipViewerModal" class="hidden fixed inset-0 z-[70] bg-purple-950/80 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-purple-200 p-5 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-purple-100 pb-3">
+        <div>
+          <h3 id="slipViewerTitle" class="text-base font-extrabold text-purple-950">รูปสลิปการโอนเงิน</h3>
+          <p id="slipViewerSub" class="text-xs text-purple-600"></p>
+        </div>
+        <button type="button" onclick="closeSlipViewerModal()" class="text-purple-400 hover:text-purple-800 text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div id="slipViewerGallery" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[70vh] overflow-y-auto scroll-thin pr-1"></div>
+    </div>
+  </div>
+
+  <!-- โมดัลตั้งค่าการเชื่อมต่อเรียลไทม์ -->
+  <div id="realtimeModal" class="hidden fixed inset-0 z-50 bg-purple-950/55 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-purple-200 p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-purple-100 pb-3">
+        <h3 class="text-base font-extrabold text-purple-950">ตั้งค่าการเชื่อมต่อ Supabase เรียลไทม์</h3>
+        <button type="button" onclick="closeRealtimeModal()" class="text-purple-400 hover:text-purple-800 text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-purple-900 mb-1">Supabase Project URL</label>
+          <input id="rtUrlInput" type="text" placeholder="https://oxjchyjqhsaenfozwhad.supabase.co" class="w-full rounded-xl border border-purple-200 px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-purple-900 mb-1">Supabase Publishable / Anon Key</label>
+          <input id="rtKeyInput" type="text" placeholder="sb_publishable_..." class="w-full rounded-xl border border-purple-200 px-3 py-2" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeRealtimeModal()" class="px-4 py-2 rounded-xl border border-purple-200 text-purple-800 text-xs font-bold cursor-pointer">ปิด</button>
+        <button type="button" onclick="saveRealtimeConfig()" class="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold cursor-pointer">บันทึกและเชื่อมต่อ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PARTIAL_FILES = [
+      './partials/admin-section.html',
+      './partials/admin-comm-section.html',
+      './partials/sale-section.html',
+      './partials/manager-section.html',
+      './partials/appointments-section.html',
+      './partials/customers-section.html',
+      './partials/accounts-section.html'
+    ];
+
+    async function loadAllPartials() {
+      const container = document.getElementById('partialsContainer');
+      if (!container) return;
+
+      const htmlParts = await Promise.all(
+        PARTIAL_FILES.map(async (path) => {
+          const res = await fetch(path);
+          if (!res.ok) throw new Error(`Failed to load ${path}`);
+          return res.text();
+        })
+      );
+
+      container.innerHTML = htmlParts.join('\n');
+    }
+
+    window.__appPartialsReady = loadAllPartials();
+  </script>
+
+  <!-- โหลดไฟล์ JS ตามลำดับ dependency -->
+  <script src="./js/config-supabase.js"></script>
+  <script src="./js/store.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/admin-booking.js"></script>
+  <script src="./js/admin-commission.js"></script>
+  <script src="./js/sale-clinic.js"></script>
+  <script src="./js/manager-ceo.js"></script>
+  <script src="./js/appointments.js"></script>
+  <script src="./js/customers-accounts.js"></script>
+</body>
+</html>
